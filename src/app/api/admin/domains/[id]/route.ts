@@ -58,6 +58,27 @@ export async function PUT(
       }
     }
 
+    // Renaming: keep the derived fields in step (slug stays as is so public links keep working)
+    if (typeof updateData.name === 'string') {
+      const newName = updateData.name.trim()
+      if (!newName) {
+        return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 })
+      }
+      updateData.name = newName
+      if (data.normalizedName === undefined) updateData.normalizedName = newName.toLowerCase()
+      if (data.extension === undefined) {
+        const idx = newName.lastIndexOf('.')
+        updateData.extension = idx >= 0 ? newName.slice(idx).toLowerCase() : '.com'
+      }
+      const clash = await db.domain.findFirst({
+        where: { normalizedName: newName.toLowerCase(), NOT: { id } },
+        select: { id: true },
+      })
+      if (clash) {
+        return NextResponse.json({ error: 'Another domain already has this name' }, { status: 409 })
+      }
+    }
+
     const updatedDomain = await db.domain.update({
       where: { id },
       data: updateData,
