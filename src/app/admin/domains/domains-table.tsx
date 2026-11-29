@@ -40,6 +40,8 @@ type Domain = {
   slug: string
   category: string
   shortDescription: string
+  wholesale: boolean
+  wholesalePrice: number | null
   status: string
   featured: boolean
   price: number | null
@@ -146,6 +148,9 @@ export function DomainsTable({
     price: string
     showPrice: boolean
     featured: boolean
+    wholesale: boolean
+    wholesalePrice: string
+    originalPrice: string
     shortDescription: string
   }
   const emptyForm: NewDomainForm = {
@@ -157,6 +162,9 @@ export function DomainsTable({
     price: '',
     showPrice: false,
     featured: false,
+    wholesale: false,
+    wholesalePrice: '99',
+    originalPrice: '',
     shortDescription: '',
   }
   const [form, setForm] = useState<NewDomainForm>(emptyForm)
@@ -243,6 +251,9 @@ export function DomainsTable({
           price: form.price === '' ? null : Number(form.price),
           showPrice: form.showPrice,
           featured: form.featured,
+          wholesale: form.wholesale,
+          wholesalePrice: form.wholesale && form.wholesalePrice !== '' ? Number(form.wholesalePrice) : null,
+          originalPrice: form.wholesale && form.originalPrice !== '' ? Number(form.originalPrice) : null,
           shortDescription: form.shortDescription,
         }),
       })
@@ -467,6 +478,39 @@ export function DomainsTable({
                 />
                 Mark as featured
               </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.wholesale}
+                  onChange={(e) => setForm((f) => ({ ...f, wholesale: e.target.checked }))}
+                  className="h-4 w-4"
+                />
+                Show in Wholesale section (home page)
+              </label>
+              {form.wholesale && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="d-wprice">Wholesale price (USD)</Label>
+                    <Input
+                      id="d-wprice"
+                      type="number"
+                      min={0}
+                      value={form.wholesalePrice}
+                      onChange={(e) => setForm((f) => ({ ...f, wholesalePrice: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="d-oprice">Original price (crossed out, optional)</Label>
+                    <Input
+                      id="d-oprice"
+                      type="number"
+                      min={0}
+                      value={form.originalPrice}
+                      onChange={(e) => setForm((f) => ({ ...f, originalPrice: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={adding}>
@@ -493,6 +537,7 @@ export function DomainsTable({
               <TableHead>Price (USD)</TableHead>
               <TableHead>Show price</TableHead>
               <TableHead>Featured</TableHead>
+              <TableHead>Wholesale</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -519,7 +564,7 @@ export function DomainsTable({
                       disabled={isSaving || readOnlyMode}
                     />
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
+                  <TableCell className="text-sm text-muted-foreground max-w-[10rem]">
                     <EditableText
                       value={String(getValue(d, 'shortDescription') ?? '')}
                       onCommit={(v) => setField(d.id, 'shortDescription', v)}
@@ -589,6 +634,38 @@ export function DomainsTable({
                         <StarOff className="h-4 w-4 text-muted-foreground" />
                       )}
                     </Button>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant={getValue(d, 'wholesale') ? 'default' : 'outline'}
+                        size="sm"
+                        className="h-8 px-2 text-xs"
+                        onClick={() => {
+                          const on = !getValue(d, 'wholesale')
+                          setField(d.id, 'wholesale', on)
+                          if (on && getValue(d, 'wholesalePrice') == null) setField(d.id, 'wholesalePrice', 99)
+                        }}
+                        disabled={isSaving || readOnlyMode}
+                        aria-label="Toggle wholesale"
+                      >
+                        {getValue(d, 'wholesale') ? 'Yes' : 'No'}
+                      </Button>
+                      {getValue(d, 'wholesale') && (
+                        <Input
+                          type="number"
+                          min={0}
+                          className="h-8 w-20"
+                          aria-label="Wholesale price"
+                          value={getValue(d, 'wholesalePrice') ?? ''}
+                          onChange={(e) => {
+                            const v = e.target.value
+                            setField(d.id, 'wholesalePrice', v === '' ? null : Number(v))
+                          }}
+                          disabled={isSaving || readOnlyMode}
+                        />
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right min-w-[11.5rem]">
                     <div className="flex items-center justify-end gap-2">

@@ -21,6 +21,9 @@ model Domain {
   featured          Boolean   @default(false)
   price             Int?
   showPrice         Boolean   @default(false)
+  wholesale         Boolean   @default(false)
+  wholesalePrice    Int?
+  originalPrice     Int?
   saleType          String    @default("Make an Offer")
   sourceMarketplace String?
   sourceUrl         String?
