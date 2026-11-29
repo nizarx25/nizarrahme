@@ -11,6 +11,7 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { buyBurst } from '@/lib/buy-burst'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -318,7 +319,7 @@ export function HomeSection() {
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
               <Button
-                onClick={() => nav.setSection('domains')}
+                onClick={(e) => buyBurst(e.currentTarget, () => nav.setSection('domains'))}
                 className="bg-gradient-to-r from-coral to-coral-hover text-white rounded-[12px] h-12 px-8 font-medium transition-all hover:shadow-[0_0_36px_rgba(255,216,58,0.4)] hover:brightness-110"
               >
                 <ShoppingCart className="size-4 mr-2" />

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, ShoppingCart } from 'lucide-react'
+import { buyBurst } from '@/lib/buy-burst'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -74,7 +75,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
               <Button
-                onClick={() => handleNav('domains')}
+                onClick={(e) => buyBurst(e.currentTarget, () => handleNav('domains'))}
                 size="sm"
                 className="hidden sm:inline-flex bg-gradient-to-r from-coral to-coral-hover text-white rounded-[10px] font-medium transition-all hover:shadow-[0_0_24px_rgba(255,216,58,0.4)] hover:brightness-110 gap-2"
               >
@@ -110,7 +111,7 @@ export function Header() {
                   ))}
                   <Separator className="my-4 bg-surface-border" />
                   <Button
-                    onClick={() => handleNav('domains')}
+                    onClick={(e) => buyBurst(e.currentTarget, () => handleNav('domains'))}
                     className="bg-coral text-white hover:bg-coral-hover rounded-[10px] gap-2"
                   >
                     <ShoppingCart className="size-4" />
