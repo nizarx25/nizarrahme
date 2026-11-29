@@ -13,6 +13,9 @@ let _dbChecked = false
  * - Vercel: only enabled if a Postgres-style DATABASE_URL is provided.
  * - Local: enabled for any DATABASE_URL (SQLite file: works fine in dev).
  */
+// APP_DATABASE_URL (Neon) takes priority over the legacy DATABASE_URL.
+if (process.env.APP_DATABASE_URL) process.env.DATABASE_URL = process.env.APP_DATABASE_URL
+
 function shouldUseDb(): boolean {
   if (!process.env.DATABASE_URL) return false
 
