@@ -19,6 +19,9 @@ export type PublicDomain = {
   price: number | null
   showPrice: boolean
   saleType: string
+  wholesale?: boolean
+  wholesalePrice?: number | null
+  originalPrice?: number | null
   publicNotes: string
   createdAt: string
   updatedAt: string
@@ -55,6 +58,17 @@ export function useFeaturedDomains() {
     queryFn: async () => {
       const res = await fetch('/api/domains/featured')
       const data = await jsonOrThrow<{ domains: PublicDomain[] }>(res, 'Failed to fetch featured domains')
+      return data.domains
+    },
+  })
+}
+
+export function useWholesaleDomains() {
+  return useQuery<PublicDomain[]>({
+    queryKey: ['wholesale'],
+    queryFn: async () => {
+      const res = await fetch('/api/domains/wholesale')
+      const data = await jsonOrThrow<{ domains: PublicDomain[] }>(res, 'Failed to fetch wholesale domains')
       return data.domains
     },
   })

@@ -19,6 +19,9 @@ export type PublicDomain = {
   price: number | null
   showPrice: boolean
   saleType: string
+  wholesale?: boolean
+  wholesalePrice?: number | null
+  originalPrice?: number | null
   publicNotes: string
   createdAt: string
   updatedAt: string
@@ -40,6 +43,9 @@ export function toPublicDomain(d: Record<string, unknown>): PublicDomain {
     price: d.price as number | null,
     showPrice: d.showPrice as boolean,
     saleType: d.saleType as string,
+    wholesale: (d.wholesale as boolean | undefined) ?? false,
+    wholesalePrice: (d.wholesalePrice as number | null | undefined) ?? null,
+    originalPrice: (d.originalPrice as number | null | undefined) ?? null,
     publicNotes: d.publicNotes as string,
     createdAt: (d.createdAt as Date).toISOString(),
     updatedAt: (d.updatedAt as Date).toISOString(),

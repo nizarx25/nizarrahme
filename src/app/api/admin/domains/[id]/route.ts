@@ -36,7 +36,7 @@ export async function PUT(
     const allowedFields = [
       'name', 'normalizedName', 'slug', 'extension', 'category',
       'tags', 'shortDescription', 'useCases', 'status', 'featured',
-      'price', 'showPrice', 'saleType', 'sourceMarketplace', 'sourceUrl',
+      'price', 'showPrice', 'saleType', 'wholesale', 'wholesalePrice', 'originalPrice', 'sourceMarketplace', 'sourceUrl',
       'registrar', 'domainScore', 'tldsTaken', 'tldsDeveloped',
       'expirationDate', 'legalReviewRequired', 'publicNotes', 'internalNotes',
     ]

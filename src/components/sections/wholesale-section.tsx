@@ -5,9 +5,24 @@ import { ArrowRight, Crown, Shield, Tag, TrendingUp, Zap } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useNavigation } from '@/store/navigation'
 import { WHOLESALE_DOMAINS } from '@/lib/wholesale'
+import { useWholesaleDomains } from '@/hooks/use-domain-data'
 
 export function WholesaleSection() {
   const nav = useNavigation()
+  const { data: flagged } = useWholesaleDomains()
+  // Domains flagged "Wholesale" in the admin; the built-in list is only a fallback when none are flagged.
+  const cards =
+    flagged && flagged.length > 0
+      ? flagged.map((d) => ({
+          name: d.name,
+          slug: d.slug,
+          extension: d.extension,
+          category: d.category,
+          description: d.shortDescription,
+          originalPrice: d.originalPrice ?? null,
+          wholesalePrice: d.wholesalePrice ?? d.price ?? null,
+        }))
+      : WHOLESALE_DOMAINS.map((d) => ({ ...d }))
 
   return (
     <section className="py-20 sm:py-28 relative overflow-hidden">
@@ -83,7 +98,7 @@ export function WholesaleSection() {
           transition={{ delay: 0.3 }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto"
         >
-          {WHOLESALE_DOMAINS.map((domain) => (
+          {cards.map((domain) => (
             <motion.div
               key={domain.name}
               whileHover={{ y: -4 }}
@@ -108,8 +123,12 @@ export function WholesaleSection() {
                   </h3>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="hover-price text-xs text-[#a9c4b4] line-through">${domain.originalPrice.toLocaleString()}</p>
-                  <p className="hover-price text-xl font-bold text-coral">${domain.wholesalePrice}</p>
+                  {domain.originalPrice != null && domain.originalPrice > 0 && (
+                    <p className="hover-price text-xs text-[#a9c4b4] line-through">${domain.originalPrice.toLocaleString()}</p>
+                  )}
+                  <p className="hover-price text-xl font-bold text-coral">
+                    {domain.wholesalePrice != null ? `$${domain.wholesalePrice.toLocaleString()}` : 'Offer'}
+                  </p>
                 </div>
               </div>
               <p className="text-sm text-[#a9c4b4] leading-relaxed line-clamp-2">
