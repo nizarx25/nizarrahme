@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, Star, StarOff, Save, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Search, Star, StarOff, Save, Loader2, Plus, Trash2, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -39,11 +39,73 @@ type Domain = {
   name: string
   slug: string
   category: string
+  shortDescription: string
   status: string
   featured: boolean
   price: number | null
   showPrice: boolean
   saleType: string
+}
+
+function EditableText({
+  value,
+  onCommit,
+  disabled,
+  className,
+  placeholder,
+}: {
+  value: string
+  onCommit: (v: string) => void
+  disabled?: boolean
+  className?: string
+  placeholder?: string
+}) {
+  const [active, setActive] = useState(false)
+  const [draft, setDraft] = useState(value)
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!active) return
+    // Focus after the double-click finishes, otherwise the browser steals focus back.
+    const t = setTimeout(() => {
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    }, 50)
+    return () => clearTimeout(t)
+  }, [active])
+  if (active) {
+    return (
+      <Input
+        ref={inputRef}
+        className={cn('h-8', className)}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          setActive(false)
+          if (draft !== value) onCommit(draft)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') {
+            setDraft(value)
+            setActive(false)
+          }
+        }}
+      />
+    )
+  }
+  return (
+    <span
+      title={disabled ? undefined : 'Double-click to edit'}
+      onDoubleClick={() => {
+        if (disabled) return
+        setDraft(value)
+        setActive(true)
+      }}
+      className={cn('block rounded px-1 -mx-1', !disabled && 'cursor-text hover:bg-muted/50', className)}
+    >
+      {value || <span className="text-muted-foreground/60">{placeholder ?? '—'}</span>}
+    </span>
+  )
 }
 
 const STATUSES = ['Available', 'Negotiating', 'Sold'] as const
@@ -146,7 +208,7 @@ export function DomainsTable({
         toast({ variant: 'destructive', title: 'Save failed', description: data.error ?? 'Unknown error' })
         return
       }
-      toast({ title: 'Saved', description: `${d.name} updated.` })
+      toast({ title: 'Saved', description: `${patch.name ?? d.name} updated.` })
       setEditing((prev) => {
         const next = { ...prev }
         delete next[d.id]
@@ -426,6 +488,7 @@ export function DomainsTable({
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
+              <TableHead>Description</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Price (USD)</TableHead>
               <TableHead>Show price</TableHead>
@@ -440,10 +503,31 @@ export function DomainsTable({
               return (
                 <TableRow key={d.id}>
                   <TableCell className="font-medium">
-                    {d.name}
-                    {dirty && <span className="ml-2 text-xs text-amber-500">●</span>}
+                    <div className="flex items-center">
+                      <EditableText
+                        value={String(getValue(d, 'name') ?? '')}
+                        onCommit={(v) => setField(d.id, 'name', v)}
+                        disabled={isSaving || readOnlyMode}
+                      />
+                      {dirty && <span className="ml-2 text-xs text-amber-500">●</span>}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{d.category}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    <EditableText
+                      value={String(getValue(d, 'category') ?? '')}
+                      onCommit={(v) => setField(d.id, 'category', v)}
+                      disabled={isSaving || readOnlyMode}
+                    />
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
+                    <EditableText
+                      value={String(getValue(d, 'shortDescription') ?? '')}
+                      onCommit={(v) => setField(d.id, 'shortDescription', v)}
+                      disabled={isSaving || readOnlyMode}
+                      placeholder="Add description"
+                      className="truncate"
+                    />
+                  </TableCell>
                   <TableCell>
                     <Select
                       value={String(getValue(d, 'status'))}
@@ -506,22 +590,35 @@ export function DomainsTable({
                       )}
                     </Button>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right min-w-[11.5rem]">
                     <div className="flex items-center justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant={dirty ? 'default' : 'outline'}
-                        disabled={!dirty || isSaving || readOnlyMode}
-                        onClick={() => save(d)}
-                        className={cn(!dirty && 'opacity-50')}
-                      >
-                        {isSaving ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Save className="h-3.5 w-3.5" />
-                        )}
-                        <span className="ml-1">Save</span>
-                      </Button>
+                      {dirty && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isSaving}
+                            onClick={() =>
+                              setEditing((prev) => {
+                                const next = { ...prev }
+                                delete next[d.id]
+                                return next
+                              })
+                            }
+                            aria-label="Cancel changes"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button size="sm" disabled={isSaving || readOnlyMode} onClick={() => save(d)}>
+                            {isSaving ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Save className="h-3.5 w-3.5" />
+                            )}
+                            <span className="ml-1">Save</span>
+                          </Button>
+                        </>
+                      )}
                       <Button
                         size="icon"
                         variant="ghost"

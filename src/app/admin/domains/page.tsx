@@ -66,6 +66,7 @@ async function DomainsLoader({
     name: string
     slug: string
     category: string
+    shortDescription: string
     status: string
     featured: boolean
     price: number | null
@@ -87,6 +88,7 @@ async function DomainsLoader({
           name: true,
           slug: true,
           category: true,
+          shortDescription: true,
           status: true,
           featured: true,
           price: true,
@@ -112,6 +114,7 @@ async function DomainsLoader({
       name: domain.name,
       slug: domain.slug,
       category: domain.category,
+      shortDescription: domain.shortDescription,
       status: domain.status,
       featured: domain.featured,
       price: domain.price,
