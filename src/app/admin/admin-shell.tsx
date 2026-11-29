@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Globe2,
   Inbox,
+  Package,
   LogOut,
   ShieldCheck,
   Loader2,
@@ -21,6 +22,7 @@ type NavItem = { href: string; label: string; icon: React.ElementType }
 const NAV: NavItem[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/domains', label: 'Domains', icon: Globe2 },
+  { href: '/admin/bundles', label: 'Bundles', icon: Package },
   { href: '/admin/inquiries', label: 'Inquiries', icon: Inbox },
 ]
 
