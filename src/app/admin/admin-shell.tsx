@@ -10,6 +10,7 @@ import {
   LogOut,
   ShieldCheck,
   Loader2,
+  KeyRound,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ const NAV: NavItem[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/domains', label: 'Domains', icon: Globe2 },
   { href: '/admin/inquiries', label: 'Inquiries', icon: Inbox },
+  { href: '/admin/account', label: 'Password', icon: KeyRound },
 ]
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
