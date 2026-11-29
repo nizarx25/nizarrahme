@@ -14,7 +14,7 @@ async function loadDomainCounts(): Promise<DomainCounts> {
     const [total, featured, wholesale] = await Promise.all([
       db.domain.count(),
       db.domain.count({ where: { featured: true } }),
-      db.domain.count({ where: { price: 99 } }),
+      db.domain.count({ where: { wholesale: true } }),
     ])
     return { total, featured, wholesale }
   } catch {
@@ -38,7 +38,7 @@ export async function OverviewStats() {
       icon: Star,
     },
     {
-      label: 'Wholesale ($99 BIN)',
+      label: 'Wholesale',
       value: counts.wholesale,
       icon: Tag,
     },
