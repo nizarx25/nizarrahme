@@ -70,7 +70,7 @@ export default function AdminOverviewPage() {
           <p className="text-foreground font-medium mb-1">Production tips</p>
           <ul className="list-disc list-inside space-y-1">
             <li>Disable <code className="font-mono text-xs">ALLOW_ADMIN_BOOTSTRAP</code> after the first admin logs in.</li>
-            <li>Keep Upstash Redis credentials in sync between local and Vercel environments.</li>
+            <li>Domains, inquiries and admin sessions are stored in Neon Postgres.</li>
             <li>The <code className="font-mono text-xs">admin_session</code> cookie lasts 24 hours.</li>
           </ul>
         </div>

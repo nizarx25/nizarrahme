@@ -165,7 +165,7 @@ export function InquiriesList({
             </SelectContent>
           </Select>
           <div className="text-xs text-muted-foreground hidden sm:block">
-            Backend: <Badge variant="outline" className="font-mono text-[10px]">{backend}</Badge>
+            Backend: <Badge variant="outline" className="font-mono text-[10px]">Neon Postgres</Badge>
           </div>
         </div>
         <div className="text-xs text-muted-foreground">
