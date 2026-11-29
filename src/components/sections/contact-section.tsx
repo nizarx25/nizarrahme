@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { z } from 'zod/v4'
 import { CheckCircle2, Loader2, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,35 @@ export function ContactSection() {
   const [form, setForm] = useState({ name: '', email: '', category: '', message: '', consent: false, honeypot: '' })
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitted, setSubmitted] = useState(false)
+  const reduce = useReducedMotion()
+  const btnWrap = useRef<HTMLDivElement>(null)
+  const [off, setOff] = useState({ x: 0, y: 0 })
+  // Dodge only while a required field is still empty. Once all are filled, the button holds still.
+  const isValid = !!(form.name.trim() && form.email.trim() && form.category && form.message.trim() && form.consent)
+  const offRef = useRef(off)
+  offRef.current = off
+  useEffect(() => {
+    if (reduce || isValid) return
+    const h = (e: PointerEvent) => dodge(e)
+    window.addEventListener('pointermove', h)
+    return () => window.removeEventListener('pointermove', h)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce, isValid])
+  const dodge = (e: PointerEvent) => {
+    const off = offRef.current
+    if (e.pointerType !== 'mouse') return
+    const r = btnWrap.current?.getBoundingClientRect()
+    if (!r) return
+    const cx = r.left + r.width / 2 + off.x, cy = r.top + r.height / 2 + off.y
+    const dx = e.clientX - cx, dy = e.clientY - cy
+    const d = Math.hypot(dx, dy)
+    if (d > 130) return
+    const k = 170 / (d || 1)
+    let nx = off.x - dx * k / 3 , ny = off.y - dy * k / 3
+    nx = Math.max(-20, Math.min(260, nx)); ny = Math.max(-90, Math.min(90, ny))
+    if (Math.abs(nx - off.x) < 20 && Math.abs(ny - off.y) < 20) { nx = off.x > 100 ? 0 : 200; ny = -off.y }
+    setOff({ x: nx, y: ny })
+  }
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -83,7 +113,7 @@ export function ContactSection() {
           <h1 id="contact-heading" className="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
             Thank you.
           </h1>
-          <p className="text-sm text-[#B8C8C4] leading-relaxed">
+          <p className="text-sm text-[#d4e3d9] leading-relaxed">
             Your message has been received. NIZAR RAHME will get back to you shortly.
           </p>
         </div>
@@ -96,7 +126,7 @@ export function ContactSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <p className="text-xs font-mono-accent text-teal uppercase tracking-[0.2em] mb-3">Get in touch</p>
         <h1 id="contact-heading" className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">Contact</h1>
-        <p className="text-[#718581] mb-8 leading-relaxed">
+        <p className="text-[#a9c4b4] mb-8 leading-relaxed">
           Whether you have a question about a specific domain, want to discuss a partnership, or are interested in working together, send a message and I&apos;ll respond as soon as I can.
         </p>
 
@@ -116,7 +146,7 @@ export function ContactSection() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="contact-name" className="text-sm text-[#B8C8C4]">Name *</Label>
+                <Label htmlFor="contact-name" className="text-sm text-[#d4e3d9]">Name *</Label>
                 <Input
                   id="contact-name"
                   value={form.name}
@@ -129,7 +159,7 @@ export function ContactSection() {
                 )}
               </div>
               <div className="space-y-1">
-                <Label htmlFor="contact-email" className="text-sm text-[#B8C8C4]">Email *</Label>
+                <Label htmlFor="contact-email" className="text-sm text-[#d4e3d9]">Email *</Label>
                 <Input
                   id="contact-email"
                   type="email"
@@ -144,7 +174,7 @@ export function ContactSection() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="contact-category" className="text-sm text-[#B8C8C4]">Category *</Label>
+              <Label htmlFor="contact-category" className="text-sm text-[#d4e3d9]">Category *</Label>
               <select
                 id="contact-category"
                 value={form.category}
@@ -162,14 +192,14 @@ export function ContactSection() {
               )}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="contact-message" className="text-sm text-[#B8C8C4]">Message *</Label>
+              <Label htmlFor="contact-message" className="text-sm text-[#d4e3d9]">Message *</Label>
               <Textarea
                 id="contact-message"
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 rows={5}
                 aria-invalid={!!errors.message}
-                className="bg-surface border-surface-border rounded-[10px] text-white text-sm placeholder:text-[#718581] focus:border-teal/40 focus:ring-teal/20"
+                className="bg-surface border-surface-border rounded-[10px] text-white text-sm placeholder:text-[#a9c4b4] focus:border-teal/40 focus:ring-teal/20"
               />
               {errors.message && (
                 <p role="alert" className="text-xs text-error mt-0.5">{errors.message}</p>
@@ -182,16 +212,18 @@ export function ContactSection() {
                 onCheckedChange={(v) => setForm((f) => ({ ...f, consent: v === true }))}
                 className="data-[state=checked]:bg-teal data-[state=checked]:border-teal mt-0.5"
               />
-              <Label htmlFor="contact-consent" className="text-xs text-[#718581] leading-relaxed">
+              <Label htmlFor="contact-consent" className="text-xs text-[#a9c4b4] leading-relaxed">
                 I consent to having my information stored and used to respond to this inquiry. *
               </Label>
             </div>
             {errors.consent && (
               <p role="alert" className="text-xs text-error">{errors.consent}</p>
             )}
+            <div ref={btnWrap} className="relative inline-block w-full sm:w-auto py-6 -my-6 px-10 -mx-10">
+            <motion.div animate={isValid || reduce ? { x: 0, y: 0 } : off} transition={{ type: 'spring', stiffness: 380, damping: 22 }} className="inline-block w-full sm:w-auto">
             <Button
               type="submit"
-              className="w-full sm:w-auto bg-coral hover:bg-coral-hover text-white h-11 px-6 rounded-[12px] font-medium transition-all hover:shadow-[0_0_20px_rgba(255,77,46,0.3)]"
+              className="w-full sm:w-auto bg-coral hover:bg-coral-hover text-white h-11 px-6 rounded-[12px] font-medium transition-all hover:shadow-[0_0_20px_rgba(255,216,58,0.3)]"
               disabled={submitInquiry.isPending}
             >
               {submitInquiry.isPending ? (
@@ -204,6 +236,8 @@ export function ContactSection() {
                 </>
               )}
             </Button>
+            </motion.div>
+            </div>
           </form>
 
           <aside className="space-y-6">
