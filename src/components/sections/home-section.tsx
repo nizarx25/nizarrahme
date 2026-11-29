@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { useNavigation } from '@/store/navigation'
 import { useFeaturedDomains, useStats, useTransactions } from '@/hooks/use-domain-data'
 import { FeaturedCarousel } from '@/components/home/featured-carousel'
+import { BundleBanner } from '@/components/home/bundle-banner'
 import { EditorialHero } from '@/components/home/editorial-hero'
 import { ClaimedTicker } from '@/components/home/claimed-ticker'
 import { DomainCard } from '@/components/domain/domain-card'
@@ -60,6 +61,8 @@ export function HomeSection() {
 
   return (
     <div>
+      <BundleBanner />
+
       {/* HERO (editorial, Style B) */}
       <EditorialHero
         onSearch={(q) => {

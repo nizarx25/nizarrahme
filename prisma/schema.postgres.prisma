@@ -95,3 +95,16 @@ model RateLimitHit {
 
   @@index([key, at])
 }
+
+model Bundle {
+  id            String   @id @default(cuid())
+  name          String
+  description   String   @default("")
+  price         Int
+  originalPrice Int?
+  domainIds     String   @default("[]")
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

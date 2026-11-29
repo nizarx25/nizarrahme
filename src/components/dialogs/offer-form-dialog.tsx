@@ -93,7 +93,8 @@ export function OfferFormDialog() {
     }
     submitInquiry.mutate(
       {
-        domainSlug: nav.offerDomainName
+        domainName: nav.offerDomainName.startsWith('Bundle: ') ? nav.offerDomainName : undefined,
+        domainSlug: nav.offerDomainName && !nav.offerDomainName.startsWith('Bundle: ')
           ? nav.offerDomainName.toLowerCase().replace(/[^a-z0-9-]/g, '-')
           : undefined,
         ...result.data,
