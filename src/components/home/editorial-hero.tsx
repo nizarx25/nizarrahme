@@ -32,6 +32,22 @@ export function EditorialHero({ onSearch, onBrowse }: { onSearch: (q: string) =>
     idxRef.current = n
     setIdx(n)
   }
+  const autoOn = useRef(false)
+  useEffect(() => {
+    // Phones and tablets: play the three cards once on landing (1 -> 2 -> 3 -> back to 1), then leave them to manual swiping.
+    // Any touch or click on the card area stops the auto play at once.
+    if (reduce || typeof window === 'undefined' || window.innerWidth >= 1024) return
+    autoOn.current = true
+    const timers: ReturnType<typeof setTimeout>[] = []
+    const step = (to: number, d: number, ms: number) =>
+      timers.push(setTimeout(() => { if (autoOn.current) go(to, d) }, ms))
+    step(1, 1, 2200)
+    step(2, 1, 4600)
+    step(0, -1, 7000)
+    timers.push(setTimeout(() => { autoOn.current = false }, 7500))
+    return () => { timers.forEach(clearTimeout); autoOn.current = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce])
   useEffect(() => {
     // Wheel drives the cards while the hero is at the top. After the last card, scrolling continues down the page.
     const onWheel = (e: WheelEvent) => {
@@ -91,7 +107,7 @@ export function EditorialHero({ onSearch, onBrowse }: { onSearch: (q: string) =>
         <div
           className="no-shine relative z-10 mx-6 sm:mx-12 mb-24 lg:mb-0 lg:absolute lg:right-12 lg:top-1/2 lg:-translate-y-1/2 lg:w-[460px] -mt-16 lg:mt-0"
           style={{ perspective: 1400, touchAction: 'pan-y' }}
-          onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+          onTouchStart={(e) => { autoOn.current = false; touchX.current = e.touches[0].clientX }}
           onTouchEnd={(e) => {
             if (touchX.current === null) return
             const dx = e.changedTouches[0].clientX - touchX.current
