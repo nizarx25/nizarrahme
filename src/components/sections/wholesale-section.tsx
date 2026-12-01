@@ -19,8 +19,11 @@ export function WholesaleSection() {
           extension: d.extension,
           category: d.category,
           description: d.shortDescription,
-          originalPrice: d.originalPrice ?? null,
-          wholesalePrice: d.wholesalePrice ?? d.price ?? null,
+          // Crossed-out price: the "original price" set in admin, else the regular price when it is shown and higher.
+          originalPrice:
+            d.originalPrice ??
+            (d.showPrice && d.price && d.wholesalePrice != null && d.price > d.wholesalePrice ? d.price : null),
+          wholesalePrice: d.wholesalePrice ?? null,
         }))
       : WHOLESALE_DOMAINS.map((d) => ({ ...d }))
 
