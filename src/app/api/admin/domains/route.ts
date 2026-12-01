@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     const [domains, total] = await Promise.all([
       db.domain.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
