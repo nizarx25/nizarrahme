@@ -57,11 +57,22 @@ export function DomainCard({ domain }: Props) {
                 {domain.name}
               </h3>
             </div>
-            {domain.showPrice && domain.price && (
-              <p className="hover-price font-display text-lg font-bold text-teal whitespace-nowrap">
-                ${domain.price.toLocaleString()}
-              </p>
-            )}
+            {(domain.showPrice && domain.price) || (domain.wholesale && domain.wholesalePrice != null) ? (
+              <div className="text-right whitespace-nowrap">
+                {domain.wholesale && domain.wholesalePrice != null ? (
+                  <>
+                    <p className="hover-price font-display text-lg font-bold text-coral">${domain.wholesalePrice.toLocaleString()}</p>
+                    {domain.showPrice && domain.price ? (
+                      <p className="text-xs text-[#a9c4b4] line-through">${domain.price.toLocaleString()}</p>
+                    ) : (
+                      <p className="text-[10px] font-mono-accent uppercase tracking-wider text-coral/80">Wholesale</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="hover-price font-display text-lg font-bold text-teal">${domain.price!.toLocaleString()}</p>
+                )}
+              </div>
+            ) : null}
           </div>
 
           {domain.shortDescription && (

@@ -114,8 +114,22 @@ export function DomainDetailModal() {
             </DialogHeader>
             <div className="mt-3 sm:mt-6 min-w-0 space-y-3 sm:space-y-5">
               <div className="flex items-center gap-3 sm:gap-4">
+                {data.domain.wholesale && data.domain.wholesalePrice != null && (
+                  <div className="flex items-baseline gap-2">
+                    <p className="hover-price font-display text-2xl sm:text-3xl font-bold text-coral">
+                      ${data.domain.wholesalePrice.toLocaleString()}
+                    </p>
+                    <span className="text-xs font-mono-accent uppercase tracking-wider text-coral/80">Wholesale</span>
+                  </div>
+                )}
                 {data.domain.showPrice && data.domain.price && (
-                  <p className="hover-price font-display text-2xl sm:text-3xl font-bold text-teal">
+                  <p
+                    className={
+                      data.domain.wholesale && data.domain.wholesalePrice != null
+                        ? 'hover-price font-display text-lg font-semibold text-[#a9c4b4] line-through'
+                        : 'hover-price font-display text-2xl sm:text-3xl font-bold text-teal'
+                    }
+                  >
                     ${data.domain.price.toLocaleString()}
                   </p>
                 )}
