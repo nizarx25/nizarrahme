@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, Star, StarOff, Save, Loader2, Plus, Trash2, X } from 'lucide-react'
+import { Search, Star, StarOff, Save, Loader2, Plus, Trash2, X, ListChecks } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -138,6 +138,101 @@ export function DomainsTable({
   const [adding, setAdding] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [deleting, setDeleting] = useState<Record<string, boolean>>({})
+
+  // Bulk edit
+  type Bulk = { price: string; showPrice: string; status: string; featured: string; wholesale: string; wholesalePrice: string; category: string }
+  const emptyBulk: Bulk = { price: '', showPrice: 'keep', status: 'keep', featured: 'keep', wholesale: 'keep', wholesalePrice: '', category: '' }
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const [bulk, setBulk] = useState<Bulk>(emptyBulk)
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [selectingAll, setSelectingAll] = useState(false)
+  const pageIds = domains.map((d) => d.id)
+  const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
+
+  function toggleSel(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  function togglePage() {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (allOnPage) pageIds.forEach((id) => next.delete(id))
+      else pageIds.forEach((id) => next.add(id))
+      return next
+    })
+  }
+  async function selectAllMatching() {
+    setSelectingAll(true)
+    try {
+      const ids = new Set<string>()
+      for (let pg = 1; pg <= 20; pg++) {
+        const q = new URLSearchParams({ limit: '100', page: String(pg) })
+        if (filters.search) q.set('search', filters.search)
+        if (filters.status) q.set('status', filters.status)
+        if (filters.featured) q.set('featured', filters.featured)
+        const res = await fetch(`/api/admin/domains?${q.toString()}`)
+        if (!res.ok) break
+        const j = await res.json()
+        j.domains.forEach((d: { id: string }) => ids.add(d.id))
+        if (ids.size >= j.total) break
+      }
+      setSelected(ids)
+    } finally {
+      setSelectingAll(false)
+    }
+  }
+  function bulkSummary(): string[] {
+    const out: string[] = []
+    if (bulk.price !== '') out.push(`Price = $${bulk.price}`)
+    if (bulk.showPrice !== 'keep') out.push(`Show price = ${bulk.showPrice === 'true' ? 'Show' : 'Hide'}`)
+    if (bulk.status !== 'keep') out.push(`Status = ${bulk.status}`)
+    if (bulk.featured !== 'keep') out.push(`Featured = ${bulk.featured === 'true' ? 'Yes' : 'No'}`)
+    if (bulk.wholesale !== 'keep') out.push(`Wholesale = ${bulk.wholesale === 'true' ? 'Yes' : 'No'}`)
+    if (bulk.wholesale === 'true' && bulk.wholesalePrice !== '') out.push(`Wholesale price = $${bulk.wholesalePrice}`)
+    if (bulk.category.trim()) out.push(`Category = ${bulk.category.trim()}`)
+    return out
+  }
+  async function applyBulk() {
+    const patch: Record<string, unknown> = {}
+    if (bulk.price !== '') patch.price = Number(bulk.price)
+    if (bulk.showPrice !== 'keep') patch.showPrice = bulk.showPrice === 'true'
+    if (bulk.status !== 'keep') patch.status = bulk.status
+    if (bulk.featured !== 'keep') patch.featured = bulk.featured === 'true'
+    if (bulk.wholesale !== 'keep') patch.wholesale = bulk.wholesale === 'true'
+    if (bulk.wholesale === 'true' && bulk.wholesalePrice !== '') patch.wholesalePrice = Number(bulk.wholesalePrice)
+    if (bulk.category.trim()) patch.category = bulk.category.trim()
+    if (Object.keys(patch).length === 0) {
+      toast({ variant: 'destructive', title: 'Choose at least one change' })
+      return
+    }
+    setBulkBusy(true)
+    try {
+      const res = await fetch('/api/admin/domains/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: Array.from(selected), patch }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast({ variant: 'destructive', title: 'Bulk edit failed', description: data.error ?? 'Unknown error' })
+        return
+      }
+      toast({ title: 'Bulk edit done', description: `${data.updated} domains updated.` })
+      setBulkOpen(false)
+      setBulk(emptyBulk)
+      setSelected(new Set())
+      router.refresh()
+    } catch {
+      toast({ variant: 'destructive', title: 'Bulk edit failed', description: 'Network error.' })
+    } finally {
+      setBulkBusy(false)
+    }
+  }
 
   type NewDomainForm = {
     name: string
@@ -525,11 +620,114 @@ export function DomainsTable({
         </Dialog>
       </div>
 
+      {selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
+          <ListChecks className="h-4 w-4" />
+          <span className="font-medium">{selected.size} selected</span>
+          {selected.size < total && (
+            <Button variant="link" size="sm" className="h-auto p-0" onClick={selectAllMatching} disabled={selectingAll}>
+              {selectingAll ? 'Selecting…' : `Select all ${total} matching`}
+            </Button>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>Clear</Button>
+            <Button size="sm" onClick={() => { setBulk(emptyBulk); setBulkOpen(true) }} disabled={readOnlyMode}>Bulk edit</Button>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Bulk edit {selected.size} domains</DialogTitle>
+            <DialogDescription>Only the fields you change are applied. Leave the rest on "No change".</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="b-price">Price (USD)</Label>
+                <Input id="b-price" type="number" min={0} placeholder="No change" value={bulk.price} onChange={(e) => setBulk((b) => ({ ...b, price: e.target.value }))} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label>Show price</Label>
+                <Select value={bulk.showPrice} onValueChange={(v) => setBulk((b) => ({ ...b, showPrice: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="keep">No change</SelectItem>
+                    <SelectItem value="true">Show</SelectItem>
+                    <SelectItem value="false">Hide</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label>Status</Label>
+                <Select value={bulk.status} onValueChange={(v) => setBulk((b) => ({ ...b, status: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="keep">No change</SelectItem>
+                    {STATUSES.map((s) => (<SelectItem key={s} value={s}>{s}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="b-cat">Category</Label>
+                <Input id="b-cat" placeholder="No change" value={bulk.category} onChange={(e) => setBulk((b) => ({ ...b, category: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label>Featured</Label>
+                <Select value={bulk.featured} onValueChange={(v) => setBulk((b) => ({ ...b, featured: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="keep">No change</SelectItem>
+                    <SelectItem value="true">Yes</SelectItem>
+                    <SelectItem value="false">No</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label>Wholesale</Label>
+                <Select value={bulk.wholesale} onValueChange={(v) => setBulk((b) => ({ ...b, wholesale: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="keep">No change</SelectItem>
+                    <SelectItem value="true">Yes</SelectItem>
+                    <SelectItem value="false">No</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {bulk.wholesale === 'true' && (
+              <div className="grid gap-1.5">
+                <Label htmlFor="b-wp">Wholesale price (USD, default 99 if empty)</Label>
+                <Input id="b-wp" type="number" min={0} value={bulk.wholesalePrice} onChange={(e) => setBulk((b) => ({ ...b, wholesalePrice: e.target.value }))} />
+              </div>
+            )}
+            <div className="rounded-md bg-muted/50 p-2 text-xs text-muted-foreground">
+              {bulkSummary().length ? `Will set on ${selected.size} domains: ${bulkSummary().join(', ')}` : 'No changes chosen yet.'}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBulkOpen(false)} disabled={bulkBusy}>Cancel</Button>
+            <Button onClick={applyBulk} disabled={bulkBusy || bulkSummary().length === 0}>
+              {bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              <span className={bulkBusy ? 'ml-1' : ''}>Apply to {selected.size}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Table */}
       <div className="rounded-md border border-border/40 overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-8">
+                <input type="checkbox" className="h-4 w-4" aria-label="Select all on this page" checked={allOnPage} onChange={togglePage} disabled={readOnlyMode} />
+              </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Description</TableHead>
@@ -546,7 +744,10 @@ export function DomainsTable({
               const dirty = !!editing[d.id] && Object.keys(editing[d.id]).length > 0
               const isSaving = !!saving[d.id]
               return (
-                <TableRow key={d.id}>
+                <TableRow key={d.id} data-state={selected.has(d.id) ? 'selected' : undefined}>
+                  <TableCell className="w-8">
+                    <input type="checkbox" className="h-4 w-4" aria-label={`Select ${d.name}`} checked={selected.has(d.id)} onChange={() => toggleSel(d.id)} disabled={readOnlyMode} />
+                  </TableCell>
                   <TableCell className="font-medium">
                     <div className="flex items-center">
                       <EditableText

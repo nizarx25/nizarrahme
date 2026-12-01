@@ -82,7 +82,7 @@ async function DomainsLoader({
     const [rows, count] = await Promise.all([
       db.domain.findMany({
         where,
-        orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+        orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
         select: {
