@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isDbAvailable()) {
     try {
       domains = await db.domain.findMany({
-        where: { status: "Available" },
+        where: { status: "Available", legalReviewRequired: false },
         select: { slug: true, updatedAt: true },
       });
     } catch {

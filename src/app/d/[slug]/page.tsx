@@ -14,6 +14,7 @@ async function fetchDomain(slug: string) {
   if (isDbAvailable()) {
     try {
       const domain = await db.domain.findUnique({ where: { slug } })
+      if (domain && domain.legalReviewRequired) return null
       if (domain) {
         return toPublicDomain(domain as unknown as Record<string, unknown>)
       }
