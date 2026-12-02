@@ -21,6 +21,10 @@ export async function GET(
         where: { slug: cleanSlug },
       })
 
+      if (domain && domain.legalReviewRequired) {
+        return NextResponse.json({ error: 'Domain not found' }, { status: 404 })
+      }
+
       if (domain) {
         const relatedDomains = await db.domain.findMany({
           where: {

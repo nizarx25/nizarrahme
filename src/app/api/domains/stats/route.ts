@@ -6,7 +6,7 @@ export async function GET() {
   try {
     try {
       const [totalDomains, featuredCount, atomListed, wholesaleCount, categories, extensions] = await Promise.all([
-        db.domain.count(),
+        db.domain.count({ where: { legalReviewRequired: false } }),
         db.domain.count({ where: { featured: true, status: 'Available' } }),
         db.domain.count({ where: { sourceMarketplace: 'Atom' } }),
         db.domain.count({ where: { sourceMarketplace: 'Wholesale' } }),
