@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
       ])
 
       // If DB has data, use it
-      if (total > 0) {
+      if (total > 0 || (await db.domain.count()) > 0) {
         const [categories, extensions] = await Promise.all([
           db.domain.findMany({ distinct: ['category'], select: { category: true }, orderBy: { category: 'asc' } }),
           db.domain.findMany({ distinct: ['extension'], select: { extension: true }, orderBy: { extension: 'asc' } }),
