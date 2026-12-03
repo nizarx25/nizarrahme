@@ -4,8 +4,7 @@ import { fallbackDomains } from "@/lib/fallback-data";
 
 const SITE_URL = "https://nizarrahme.com";
 
-// Revalidate the sitemap at most once an hour
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let domains: Array<{ slug: string; updatedAt: Date }> = [];
@@ -43,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${SITE_URL}/#domains`,
+      url: `${SITE_URL}/portfolio`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,

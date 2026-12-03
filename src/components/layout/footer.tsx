@@ -63,6 +63,11 @@ export function Footer() {
                 </button>
               </li>
               <li>
+                <a href="/portfolio" className="text-[#a9c4b4] hover:text-white transition-colors">
+                  Full portfolio
+                </a>
+              </li>
+              <li>
                 <button onClick={() => nav.setShowPrivacy(true)} className="text-[#a9c4b4] hover:text-white transition-colors">
                   Privacy
                 </button>
