@@ -63,6 +63,11 @@ export function Footer() {
                 </button>
               </li>
               <li>
+                <a href="/about" className="text-[#a9c4b4] hover:text-white transition-colors">
+                  About NIZAR RAHME
+                </a>
+              </li>
+              <li>
                 <a href="/portfolio" className="text-[#a9c4b4] hover:text-white transition-colors">
                   Full portfolio
                 </a>
