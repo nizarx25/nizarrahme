@@ -100,7 +100,7 @@ export function EditorialHero({ onSearch, onBrowse }: { onSearch: (q: string) =>
             </button>
           </form>
           <button onClick={onBrowse} className="mt-4 text-sm underline underline-offset-4 text-[#f3ecd9]/80 hover:text-[#ffd83a]">
-            Browse all 150+ domains
+            Browse all domains
           </button>
         </div>
 

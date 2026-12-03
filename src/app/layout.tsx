@@ -36,7 +36,7 @@ const fraunces = Fraunces({
 
 const SITE_URL = "https://nizarrahme.com";
 const ICON_URL = "/favicon.png";
-const OG_IMAGE_URL = "/og.svg";
+const OG_IMAGE_URL = "/og.png";
 
 const SOCIAL_URLS = {
   x: "https://x.com/mr_nizarrahme",
@@ -289,7 +289,7 @@ export default function RootLayout({
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...jsonLd, "@graph": jsonLd["@graph"].filter((n) => n["@type"] !== "ItemList") }) }}
         />
         <script
           dangerouslySetInnerHTML={{

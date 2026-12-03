@@ -63,5 +63,23 @@ export default async function DomainPage(
   const domain = await fetchDomain(slug)
   if (!domain) notFound()
 
-  return <DomainPermalinkView domain={domain} siteUrl={SITE_URL} />
+  const shown = domain.wholesale && domain.wholesalePrice ? domain.wholesalePrice : domain.showPrice ? domain.price : null
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: domain.name,
+    description: domain.shortDescription || `${domain.name}, a brandable ${domain.category} domain name for sale.`,
+    category: "Domain name",
+    url: `${SITE_URL}/d/${domain.slug}`,
+    brand: { "@type": "Person", name: "NIZAR RAHME", url: SITE_URL },
+    ...(shown
+      ? { offers: { "@type": "Offer", price: shown, priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/d/${domain.slug}`, seller: { "@type": "Person", name: "NIZAR RAHME" } } }
+      : {}),
+  }
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <DomainPermalinkView domain={domain} siteUrl={SITE_URL} />
+    </>
+  )
 }
