@@ -125,6 +125,7 @@ const jsonLd = {
       name: "NIZAR RAHME",
       url: SITE_URL,
       jobTitle: "Domain Investor & Digital Brand Builder",
+      address: { "@type": "PostalAddress", addressCountry: "SY" },
       description:
         "NIZAR RAHME is a domain investor and digital brand builder who curates premium, brandable domain names for AI startups, SaaS platforms, fintech companies, and technology businesses. Each domain in the portfolio is hand-selected for brandability, memorability, pronounceability, and industry fit. NIZAR RAHME has been investing in digital assets since 2023 and operates across major domain marketplaces including Atom, Afternic, and Sedo.",
       knowsAbout: [
