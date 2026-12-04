@@ -71,8 +71,7 @@ export function ReferrerToast() {
       const key = detect();
       const found = SOURCES.find((s) => s.key === key);
       if (!found) return;
-      sessionStorage.setItem("nr-ref-toast", "1");
-      t1 = setTimeout(() => { setSrc(found); setShow(true); }, 900);
+      t1 = setTimeout(() => { try { sessionStorage.setItem("nr-ref-toast", "1"); } catch {} setSrc(found); setShow(true); }, 900);
       t2 = setTimeout(() => setShow(false), 5400);
       t3 = setTimeout(() => setSrc(null), 6200);
     } catch {}
