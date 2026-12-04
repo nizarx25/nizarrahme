@@ -619,3 +619,17 @@ body {
   .hover-name:hover { transform: scale(1.14); position: relative; z-index: 5; }
 }
 @media (prefers-reduced-motion: reduce) { .hover-price:hover, .hover-name:hover { transform: none; } }
+
+/* Referrer toast */
+.nr-ref-toast{position:fixed;z-index:80;left:50%;top:max(16px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;padding:10px 18px 12px 12px;border-radius:999px;background:rgba(10,48,34,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(246,240,222,.18);box-shadow:0 12px 40px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--nr-c) 30%,transparent);color:#f6f0de;overflow:hidden;cursor:pointer;max-width:calc(100vw - 24px);transform:translate(-50%,-140%) scale(.9);opacity:0;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .4s}
+.nr-ref-toast[data-show="1"]{transform:translate(-50%,0) scale(1);opacity:1}
+.nr-ref-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--nr-c) 18%,transparent);color:var(--nr-c);flex:none}
+.nr-ref-toast[data-show="1"] .nr-ref-ic{animation:nrpop .7s .25s cubic-bezier(.34,1.56,.64,1) both}
+.nr-ref-tx{display:flex;flex-direction:column;line-height:1.2;white-space:nowrap}
+.nr-ref-tx small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.nr-ref-tx b{font-size:14px;font-weight:600}
+.nr-ref-bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--nr-c);transform-origin:left;transform:scaleX(1)}
+.nr-ref-toast[data-show="1"] .nr-ref-bar{animation:nrbar 4.5s linear forwards}
+@keyframes nrpop{0%{transform:scale(.4) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes nrbar{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.nr-ref-toast{transition:opacity .3s}.nr-ref-toast .nr-ref-ic,.nr-ref-bar{animation:none!important}}

@@ -4,6 +4,7 @@ import { Space_Grotesk, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryProvider } from "@/components/providers";
+import { ReferrerToast } from "@/components/effects/referrer-toast";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
@@ -299,6 +300,7 @@ export default function RootLayout({
         />
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
+        <ReferrerToast />
         <Analytics />
       </body>
     </html>
