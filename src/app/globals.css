@@ -633,3 +633,8 @@ body {
 @keyframes nrpop{0%{transform:scale(.4) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes nrbar{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.nr-ref-toast{transition:opacity .3s}.nr-ref-toast .nr-ref-ic,.nr-ref-bar{animation:none!important}}
+
+/* Hero domain names strip: endless seamless marquee */
+@keyframes hero-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.hero-marquee { animation: hero-marquee 40s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .hero-marquee { animation: none; } }
