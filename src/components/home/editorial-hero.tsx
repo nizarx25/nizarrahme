@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useNavigation } from '@/store/navigation'
 import { ArrowRight, Search } from 'lucide-react'
 
@@ -65,9 +65,6 @@ export function EditorialHero({ onSearch, onBrowse }: { onSearch: (q: string) =>
     window.addEventListener('wheel', onWheel, { passive: false })
     return () => window.removeEventListener('wheel', onWheel)
   }, [])
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const sp = useSpring(scrollYProgress, { stiffness: 80, damping: 22 })
-  const tick = useTransform(sp, [0, 1], ['0%', '-35%'])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (q.trim()) onSearch(q)
@@ -162,11 +159,17 @@ export function EditorialHero({ onSearch, onBrowse }: { onSearch: (q: string) =>
           </div>
         </div>
 
-        <motion.div style={{ x: tick }} className="absolute left-6 bottom-6 z-10 whitespace-nowrap font-display italic text-2xl sm:text-3xl text-[#8fc0a6]">
-          {[...NAMES, ...NAMES].map((n, i) => (
-            <span key={i} className="mr-6">{n} <span className="mx-3 text-[#ffd83a]">&bull;</span></span>
-          ))}
-        </motion.div>
+        <div className="absolute inset-x-0 bottom-6 z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="hero-marquee flex w-max whitespace-nowrap font-display italic text-2xl sm:text-3xl text-[#8fc0a6]">
+            {[0, 1].map((g) => (
+              <div key={g} className="flex shrink-0 pl-6">
+                {NAMES.map((n) => (
+                  <span key={n} className="mr-6">{n} <span className="mx-3 text-[#ffd83a]">&bull;</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
