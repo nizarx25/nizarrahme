@@ -71,10 +71,12 @@ export const metadata: Metadata = {
   authors: [{ name: "NIZAR RAHME" }],
   icons: {
     icon: [
-      { url: "/favicon.png", sizes: "1024x1024", type: "image/png" },
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "48x48" },
+      { url: "/favicon.png?v=2", sizes: "1024x1024", type: "image/png" },
     ],
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    shortcut: "/favicon.ico?v=2",
+    apple: "/apple-touch-icon.png?v=2",
   },
   alternates: {
     canonical: "/",
