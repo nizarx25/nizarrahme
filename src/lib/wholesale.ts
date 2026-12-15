@@ -13,11 +13,8 @@ export type WholesaleDomain = {
 }
 
 export const WHOLESALE_DOMAINS: WholesaleDomain[] = [
-  { name: 'healthsupplementscanada.com', slug: 'healthsupplementscanada-com', extension: '.com', category: 'Health', description: 'Ideal for a Canadian health supplements e-commerce store or wellness brand.', originalPrice: 499, wholesalePrice: 99 },
   { name: 'checkoutcircuit.com', slug: 'checkoutcircuit-com', extension: '.com', category: 'E-commerce', description: 'Perfect for a checkout optimization tool, payment gateway, or e-commerce platform.', originalPrice: 799, wholesalePrice: 99 },
-  { name: 'pamperpetcare.com', slug: 'pamperpetcare-com', extension: '.com', category: 'Brandable', description: 'Great for a pet care subscription box, grooming service, or pet products brand.', originalPrice: 499, wholesalePrice: 99 },
   { name: 'raphip.com', slug: 'raphip-com', extension: '.com', category: 'Brandable', description: 'Short, memorable 6-letter brandable name. Ideal for a tech startup or creative agency.', originalPrice: 899, wholesalePrice: 99 },
-  { name: 'torontogiftsdelivery.com', slug: 'torontogiftsdelivery-com', extension: '.com', category: 'Local Services', description: 'Perfect for a Toronto-based gift delivery service or local e-commerce business.', originalPrice: 399, wholesalePrice: 99 },
   { name: 'urgenteyeglasses.com', slug: 'urgenteyeglasses-com', extension: '.com', category: 'Health', description: 'Ideal for an emergency eyeglasses service, same-day optical delivery, or vision care brand.', originalPrice: 599, wholesalePrice: 99 },
   { name: '5damat-aldalil.com', slug: '5damat-aldalil-com', extension: '.com', category: 'Brandable', description: 'Arabic brandable name suitable for a Middle Eastern business or cultural platform.', originalPrice: 499, wholesalePrice: 99 },
   { name: 'testandplan.com', slug: 'testandplan-com', extension: '.com', category: 'SaaS', description: 'Great for a QA testing platform, project planning tool, or development workflow SaaS.', originalPrice: 699, wholesalePrice: 99 },
@@ -29,6 +26,5 @@ export const WHOLESALE_DOMAINS: WholesaleDomain[] = [
   { name: 'brightwavehub.com', slug: 'brightwavehub-com', extension: '.com', category: 'Technology', description: 'Ideal for a tech hub, digital agency, or innovation platform with a modern feel.', originalPrice: 599, wholesalePrice: 99 },
   { name: 'nichedapp.com', slug: 'nichedapp-com', extension: '.com', category: 'SaaS', description: 'Perfect for a niche app marketplace, directory, or micro-SaaS discovery platform.', originalPrice: 699, wholesalePrice: 99 },
   { name: 'softskilltrainers.com', slug: 'softskilltrainers-com', extension: '.com', category: 'Brandable', description: 'Great for a soft skills training platform, coaching service, or professional development brand.', originalPrice: 599, wholesalePrice: 99 },
-  { name: 'dailytradingstrategy.com', slug: 'dailytradingstrategy-com', extension: '.com', category: 'Finance', description: 'Ideal for a daily trading signals service, stock market blog, or fintech education platform.', originalPrice: 799, wholesalePrice: 99 },
   { name: 'ciberdomain.com', slug: 'ciberdomain-com', extension: '.com', category: 'Technology', description: 'Perfect for a domain registrar, cybersecurity service, or digital asset management platform.', originalPrice: 599, wholesalePrice: 99 },
 ]
