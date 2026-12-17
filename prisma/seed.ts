@@ -1612,8 +1612,6 @@ const portfolioDomains: SeedDomain[] = [
   { name: 'posegypt.com', extension: '.com', category: 'Technology', tags: ['technology', 'pos', 'egypt'], shortDescription: 'A POS services domain for Egypt.', useCases: ['POS services', 'Payment solutions'], featured: false, legalReviewRequired: false },
   { name: 'smartposegypt.com', extension: '.com', category: 'Technology', tags: ['technology', 'pos', 'egypt'], shortDescription: 'A smart POS solutions domain for Egypt.', useCases: ['Smart POS', 'Payment technology'], featured: false, legalReviewRequired: false },
   { name: 'egyptpos.com', extension: '.com', category: 'Technology', tags: ['technology', 'pos', 'egypt'], shortDescription: 'An Egypt POS services domain.', useCases: ['POS platform', 'Egypt payments'], featured: false, legalReviewRequired: false },
-  { name: 'sipup.com.tr', extension: '.com.tr', category: 'Brandable', tags: ['brandable', 'turkey'], shortDescription: 'A Turkish brandable domain.', useCases: ['Turkish brand', 'Local service'], featured: false, legalReviewRequired: false },
-  { name: 'sipup.tr', extension: '.tr', category: 'Brandable', tags: ['brandable', 'turkey'], shortDescription: 'A Turkish brandable domain.', useCases: ['Turkish brand'], featured: false, legalReviewRequired: false },
   // Huhhi from Atom
   { name: 'huhhi.com', extension: '.com', category: 'Brandable', tags: ['brandable'], shortDescription: 'A short, brandable domain name.', useCases: ['Brand name', 'Startup'], featured: false, legalReviewRequired: false },
 ];
