@@ -17,12 +17,17 @@ type Props = {
 
 export function DomainPermalinkView({ domain, siteUrl }: Props) {
   const nav = useNavigation()
+  // Subscribe to the action itself: the store object from useNavigation() is a
+  // new reference on every state change, so depending on it re-fired this
+  // effect after its own setSection call and React hit its update-depth limit
+  // (#185). The action reference is stable, so this runs once on mount.
+  const setSection = useNavigation((state) => state.setSection)
   const router = useRouter()
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    nav.setSection('home')
-  }, [nav])
+    setSection('home')
+  }, [setSection])
 
   const shareUrl = `${siteUrl}/d/${domain.slug}`
 
