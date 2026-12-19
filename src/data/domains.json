@@ -4198,5 +4198,33 @@
     "internalNotes": "",
     "createdAt": "2026-09-03T13:08:49.883Z",
     "updatedAt": "2026-09-03T13:08:49.883Z"
+  },
+  {
+    "id": "cmxud18q40000jr08duvk5bcx",
+    "name": "01e.si",
+    "normalizedName": "01e.si",
+    "slug": "01e-si",
+    "extension": ".si",
+    "category": "Brandable",
+    "tags": "[]",
+    "shortDescription": "A short, brandable .si domain.",
+    "useCases": "[]",
+    "status": "Available",
+    "featured": false,
+    "price": 3600,
+    "showPrice": true,
+    "saleType": "Make an Offer",
+    "sourceMarketplace": null,
+    "sourceUrl": null,
+    "registrar": "Dynadot",
+    "domainScore": null,
+    "tldsTaken": null,
+    "tldsDeveloped": null,
+    "expirationDate": "2027-12-19T00:00:00.000Z",
+    "legalReviewRequired": false,
+    "publicNotes": "",
+    "internalNotes": "",
+    "createdAt": "2026-12-19T11:55:04.000Z",
+    "updatedAt": "2026-12-19T11:55:04.000Z"
   }
 ]
