@@ -64,14 +64,30 @@ export function bundleShareTitle(bundle: ShareableBundle): string {
   return `${bundle.name} — ${count} domain${count === 1 ? '' : 's'} for ${formatUsd(bundle.price)}`
 }
 
+/** Prefer a whole first sentence, otherwise cut at a word boundary. */
+function firstSentence(text: string, max: number): string {
+  if (text.length <= max) return text
+  const end = text.search(/[.!?](\s|$)/)
+  if (end >= 55 && end <= max) return text.slice(0, end + 1)
+  return trimToWords(text, max)
+}
+
+/** Cut at a word boundary so preview text never stops mid-word. */
+function trimToWords(text: string, max: number): string {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
+  const lastSpace = cut.lastIndexOf(' ')
+  const kept = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:—-]+$/, '')
+  return `${kept}...`
+}
+
 /** Short preview blurb used for og:description / twitter:description. */
 export function bundleShareDescription(bundle: ShareableBundle): string {
   const description = (bundle.description || '').replace(/\s+/g, ' ').trim()
   const contents = `${bundleContentsLine(bundle)}.`
   const price = `${bundlePriceLine(bundle)}.`
   if (!description) return `${contents} ${price}`
-  const trimmed = description.length > 140 ? `${description.slice(0, 137).trimEnd()}...` : description
-  return `${trimmed} ${contents} ${price}`
+  return `${firstSentence(description, 150)} ${contents} ${price}`
 }
 
 /** Message body used by the share menu and the native share sheet. */
