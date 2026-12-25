@@ -11,7 +11,11 @@ type SearchParams = {
   status?: string
   featured?: string
   page?: string
+  limit?: string
 }
+
+const PAGE_SIZES = [10, 25, 50, 100, 500]
+const DEFAULT_LIMIT = 25
 
 export default async function AdminDomainsPage({
   searchParams,
@@ -20,7 +24,8 @@ export default async function AdminDomainsPage({
 }) {
   const sp = await searchParams
   const page = Math.max(1, Number(sp.page) || 1)
-  const limit = 25
+  const requestedLimit = Number(sp.limit)
+  const limit = PAGE_SIZES.includes(requestedLimit) ? requestedLimit : DEFAULT_LIMIT
 
   return (
     <div className="space-y-6">

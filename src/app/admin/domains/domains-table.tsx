@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, Star, StarOff, Save, Loader2, Plus, Trash2, X, ListChecks } from 'lucide-react'
+import { Search, Star, StarOff, Save, Loader2, Plus, Trash2, X, ListChecks, Copy, Check } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -111,6 +111,35 @@ function EditableText({
 }
 
 const STATUSES = ['Available', 'Negotiating', 'Sold'] as const
+const PAGE_SIZES = [10, 25, 50, 100, 500] as const
+
+async function writeClipboard(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    // fall through to the legacy path below
+  }
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.top = '-1000px'
+    ta.style.left = '-1000px'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    ta.setSelectionRange(0, text.length)
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
 
 export function DomainsTable({
   domains,
@@ -150,6 +179,22 @@ export function DomainsTable({
   const pageIds = domains.map((d) => d.id)
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
 
+  // Names and table position of every row seen so far, so a copy can cover rows
+  // selected on other pages (including "select all matching") in table order.
+  const namesRef = useRef<Map<string, string>>(new Map())
+  const orderRef = useRef<Map<string, number>>(new Map())
+  const [namesCopied, setNamesCopied] = useState(false)
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    domains.forEach((d, i) => {
+      namesRef.current.set(d.id, d.name)
+      orderRef.current.set(d.id, (page - 1) * limit + i)
+    })
+  }, [domains, page, limit])
+  useEffect(() => () => {
+    if (copiedTimer.current) clearTimeout(copiedTimer.current)
+  }, [])
+
   function toggleSel(id: string) {
     setSelected((prev) => {
       const next = new Set(prev)
@@ -170,15 +215,20 @@ export function DomainsTable({
     setSelectingAll(true)
     try {
       const ids = new Set<string>()
+      const chunk = 100
       for (let pg = 1; pg <= 20; pg++) {
-        const q = new URLSearchParams({ limit: '100', page: String(pg) })
+        const q = new URLSearchParams({ limit: String(chunk), page: String(pg) })
         if (filters.search) q.set('search', filters.search)
         if (filters.status) q.set('status', filters.status)
         if (filters.featured) q.set('featured', filters.featured)
         const res = await fetch(`/api/admin/domains?${q.toString()}`)
         if (!res.ok) break
         const j = await res.json()
-        j.domains.forEach((d: { id: string }) => ids.add(d.id))
+        j.domains.forEach((d: { id: string; name: string }, i: number) => {
+          ids.add(d.id)
+          namesRef.current.set(d.id, d.name)
+          orderRef.current.set(d.id, (pg - 1) * chunk + i)
+        })
         if (ids.size >= j.total) break
       }
       setSelected(ids)
@@ -186,6 +236,52 @@ export function DomainsTable({
       setSelectingAll(false)
     }
   }
+  async function copySelectedNames() {
+    const ordered: string[] = []
+    const seen = new Set<string>()
+    // Rows on the current page first, in table order, using the value as shown.
+    domains.forEach((d) => {
+      if (!selected.has(d.id)) return
+      seen.add(d.id)
+      const name = String(getValue(d, 'name') ?? '').trim()
+      if (name) ordered.push(name)
+    })
+    // Rows selected on other pages, in table order.
+    const rest = Array.from(selected)
+      .filter((id) => !seen.has(id))
+      .sort(
+        (a, b) =>
+          (orderRef.current.get(a) ?? Number.MAX_SAFE_INTEGER) -
+          (orderRef.current.get(b) ?? Number.MAX_SAFE_INTEGER)
+      )
+    rest.forEach((id) => {
+      const name = (namesRef.current.get(id) ?? '').trim()
+      if (name) ordered.push(name)
+    })
+    const text = ordered.join('\n')
+    if (!text) return
+    const ok = await writeClipboard(text)
+    if (!ok) {
+      toast({
+        variant: 'destructive',
+        title: 'Copy failed',
+        description: 'This browser blocked clipboard access. Try again, or copy the names by hand.',
+      })
+      return
+    }
+    setNamesCopied(true)
+    if (copiedTimer.current) clearTimeout(copiedTimer.current)
+    copiedTimer.current = setTimeout(() => setNamesCopied(false), 2000)
+  }
+
+  function changeLimit(next: string) {
+    const sp = new URLSearchParams(params.toString())
+    sp.set('limit', next)
+    const newTotalPages = Math.max(1, Math.ceil(total / Number(next)))
+    if (page > newTotalPages) sp.set('page', String(newTotalPages))
+    startTransition(() => router.push(`/admin/domains?${sp.toString()}`))
+  }
+
   function bulkSummary(): string[] {
     const out: string[] = []
     if (bulk.price !== '') out.push(`Price = $${bulk.price}`)
@@ -629,7 +725,15 @@ export function DomainsTable({
               {selectingAll ? 'Selecting…' : `Select all ${total} matching`}
             </Button>
           )}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 flex-wrap">
+            <Button variant="outline" size="sm" onClick={copySelectedNames} aria-label="Copy selected domain names">
+              {namesCopied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              <span className="ml-1">{namesCopied ? 'Copied' : 'Copy names'}</span>
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>Clear</Button>
             <Button size="sm" onClick={() => { setBulk(emptyBulk); setBulkOpen(true) }} disabled={readOnlyMode}>Bulk edit</Button>
           </div>
@@ -928,37 +1032,50 @@ export function DomainsTable({
       </div>
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => {
-              const sp = new URLSearchParams(params.toString())
-              sp.set('page', String(page - 1))
-              router.push(`/admin/domains?${sp.toString()}`)
-            }}
-          >
-            Previous
-          </Button>
-          <div className="text-xs text-muted-foreground px-2">
-            {page} / {totalPages}
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => {
-              const sp = new URLSearchParams(params.toString())
-              sp.set('page', String(page + 1))
-              router.push(`/admin/domains?${sp.toString()}`)
-            }}
-          >
-            Next
-          </Button>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex items-center gap-2 mr-auto">
+          <span className="text-xs text-muted-foreground whitespace-nowrap">Rows per page</span>
+          <Select value={String(limit)} onValueChange={changeLimit}>
+            <SelectTrigger className="h-8 w-[4.75rem]" aria-label="Rows per page">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PAGE_SIZES.map((n) => (
+                <SelectItem key={n} value={String(n)}>
+                  {n}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page <= 1}
+          onClick={() => {
+            const sp = new URLSearchParams(params.toString())
+            sp.set('page', String(page - 1))
+            router.push(`/admin/domains?${sp.toString()}`)
+          }}
+        >
+          Previous
+        </Button>
+        <div className="text-xs text-muted-foreground px-2">
+          {page} / {totalPages}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page >= totalPages}
+          onClick={() => {
+            const sp = new URLSearchParams(params.toString())
+            sp.set('page', String(page + 1))
+            router.push(`/admin/domains?${sp.toString()}`)
+          }}
+        >
+          Next
+        </Button>
+      </div>
 
       <div className="flex items-center gap-2 text-xs">
         <Badge variant="secondary" className="font-normal">
