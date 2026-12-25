@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react'
 import { useNavigation } from '@/store/navigation'
+import { BundleShare } from '@/components/bundles/bundle-share'
+import { bundlePath, bundleShareText, bundleShareTitle } from '@/lib/bundle-share'
 
 type PublicBundle = {
   id: string
@@ -136,9 +138,18 @@ export function BundleBanner() {
             <ChevronRight className="h-5 w-5" />
           </button>
         )}
-        <button aria-label="Close" onClick={() => setClosed(true)} className="self-start p-1 opacity-60 hover:opacity-100">
-          <X className="h-4 w-4" />
-        </button>
+        <div className="self-start flex items-center gap-1">
+          <BundleShare
+            title={bundleShareTitle(b)}
+            text={bundleShareText(b)}
+            path={bundlePath(b.name)}
+            ariaLabel={`Share ${b.name}`}
+            className="h-8 w-8 rounded-full bg-[#0c3b2a]/10 text-[#0c3b2a] hover:bg-[#0c3b2a] hover:text-[#ffd83a]"
+          />
+          <button aria-label="Close" onClick={() => setClosed(true)} className="p-1 opacity-60 hover:opacity-100">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </section>
   )

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { db, isDbAvailable } from "@/lib/db";
 import { fallbackDomains } from "@/lib/fallback-data";
+import { loadBundles } from "@/lib/bundles";
+import { bundlePath } from "@/lib/bundle-share";
 
 const SITE_URL = "https://nizarrahme.com";
 
@@ -24,6 +26,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     domains = fallbackDomains
       .filter((d) => d.status === "Available")
       .map((d) => ({ slug: d.slug, updatedAt: new Date(d.updatedAt) }));
+  }
+
+  // Bundle share pages: one per active bundle that still has live domains.
+  let bundleEntries: MetadataRoute.Sitemap = [];
+  if (isDbAvailable()) {
+    try {
+      const bundles = await loadBundles({ onlyActive: true });
+      bundleEntries = bundles
+        .filter((b) => b.domains.length > 0)
+        .map((b) => ({
+          url: `${SITE_URL}${bundlePath(b.name)}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+        }));
+    } catch {
+      // DB unavailable — skip bundle entries rather than break the sitemap
+    }
   }
 
   // Each domain now has its own permalink for shareability + SEO.
@@ -54,5 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     ...domainEntries,
+    ...bundleEntries,
   ];
 }

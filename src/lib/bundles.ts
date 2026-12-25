@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { safeJsonParse } from '@/lib/auth'
+import { bundleSlug } from '@/lib/bundle-share'
 
 export type BundleDomain = { id: string; name: string; slug: string; extension: string }
 
@@ -94,4 +95,12 @@ export function parseBundleInput(body: Record<string, unknown>, partial: boolean
     data.sortOrder = Number.isFinite(n) ? Math.round(n) : 0
   }
   return { data }
+}
+
+/** Find one active bundle by its share slug (the id works too). */
+export async function findBundleBySlug(slug: string): Promise<BundleDTO | null> {
+  const key = slug.trim().toLowerCase()
+  if (!key) return null
+  const bundles = await loadBundles({ onlyActive: true })
+  return bundles.find((b) => b.id === key || bundleSlug(b.name) === key) ?? null
 }

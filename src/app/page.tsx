@@ -88,6 +88,26 @@ export default function HomePage() {
     document.addEventListener('click', h, true)
     return () => document.removeEventListener('click', h, true)
   }, [])
+  // Bundle pages deep-link here as /?offer=<label> to open the offer form prefilled.
+  const setSection = useNavigation((state) => state.setSection)
+  const setOfferDomainName = useNavigation((state) => state.setOfferDomainName)
+  const setShowOfferForm = useNavigation((state) => state.setShowOfferForm)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const offer = params.get('offer')
+    if (!offer) return
+    params.delete('offer')
+    const query = params.toString()
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + (query ? `?${query}` : '') + window.location.hash,
+    )
+    setSection('home')
+    setOfferDomainName(offer.slice(0, 200))
+    setShowOfferForm(true)
+  }, [setSection, setOfferDomainName, setShowOfferForm])
+
   const ariaLabel = SECTION_LABELS[nav.section] ?? 'Section loaded'
 
   return (
