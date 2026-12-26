@@ -65,6 +65,7 @@ model AdminUser {
   email     String   @unique
   password  String
   role      String   @default("admin")
+  sessionVersion Int  @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -82,10 +83,30 @@ model AdminSession {
   token     String   @id
   email     String
   role      String   @default("admin")
+  sessionVersion Int @default(0)
+  /// SHA-256 fingerprint of the admin's password hash at sign-in. Never the hash itself.
+  pwdFingerprint String?
+  ip        String?
+  userAgent String?
   createdAt DateTime @default(now())
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+/// Append-only record of admin actions. Never stores passwords, hashes or tokens.
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  event     String
+  outcome   String   @default("success")
+  email     String?
+  ip        String?
+  userAgent String?
+  detail    String?
+
+  @@index([createdAt])
+  @@index([event, createdAt])
 }
 
 model RateLimitHit {

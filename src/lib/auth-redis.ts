@@ -20,7 +20,13 @@ import {
   updateAdminPassword,
   LEGACY_SALT,
 } from './admin-store'
-import { readSession, revokeSession, storeSession, TOKEN_TTL_MS } from './session-store'
+import {
+  passwordFingerprint,
+  readSession,
+  revokeSession,
+  storeSession,
+  TOKEN_TTL_MS,
+} from './session-store'
 
 const BCRYPT_ROUNDS = 12
 const COOKIE_NAME = 'admin_session'
@@ -69,6 +75,7 @@ async function verifyAndMaybeUpgrade(
 export async function authenticateAdminRedis(
   email: string,
   password: string,
+  ctx?: { ip?: string; userAgent?: string },
 ): Promise<{ success: boolean; token?: string; error?: string }> {
   if (!isRedisAvailable()) throw new RedisUnavailableError()
 
@@ -85,8 +92,18 @@ export async function authenticateAdminRedis(
   const ok = await verifyAndMaybeUpgrade(user.password, password, user.id, user.email)
   if (!ok) return { success: false, error: 'Invalid credentials' }
 
+  // Re-read the row: a legacy hash may have just been upgraded to bcrypt, and
+  // the fingerprint must match what is stored right now.
+  const current = (await findAdminByEmail(user.email)) ?? user
   const token = generateToken()
-  await storeSession(token, { email: user.email, role: user.role })
+  await storeSession(token, {
+    email: current.email,
+    role: current.role,
+    sessionVersion: current.sessionVersion,
+    passwordFingerprint: passwordFingerprint(current.password),
+    ip: ctx?.ip,
+    userAgent: ctx?.userAgent,
+  })
   return { success: true, token }
 }
 

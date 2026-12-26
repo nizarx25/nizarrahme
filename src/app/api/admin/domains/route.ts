@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isDbAvailable, db } from '@/lib/db'
 import { requireAuth, sanitizeString } from '@/lib/auth'
+import { audit } from '@/lib/audit'
 
 export async function GET(request: NextRequest) {
   // Auth check
@@ -124,6 +125,11 @@ export async function POST(request: NextRequest) {
 
   try {
     const created = await db.domain.create({ data: createData })
+    await audit(request, {
+      event: 'domain_edit',
+      email: auth.email,
+      detail: `create:${created.name}`,
+    })
     return NextResponse.json({ domain: created }, { status: 201 })
   } catch (error) {
     console.error('Error creating domain:', error)
@@ -153,6 +159,11 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Domain not found' }, { status: 404 })
     }
     await db.domain.delete({ where: { id } })
+    await audit(request, {
+      event: 'domain_delete',
+      email: auth.email,
+      detail: `delete:${existing.name}`,
+    })
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error('Error deleting domain:', error)

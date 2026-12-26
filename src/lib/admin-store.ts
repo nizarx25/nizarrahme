@@ -11,17 +11,27 @@ export type AdminUser = {
   /** bcrypt hash (legacy: SHA-256+salt) */
   password: string
   role: AdminRole
+  /** Bumped on every password change; older sessions stop matching. */
+  sessionVersion: number
   createdAt: string
 }
 
 const LEGACY_SALT = 'nizar-domain-marketplace-salt-v1'
 
-function toUser(r: { id: string; email: string; password: string; role: string; createdAt: Date }): AdminUser {
+function toUser(r: {
+  id: string
+  email: string
+  password: string
+  role: string
+  sessionVersion: number
+  createdAt: Date
+}): AdminUser {
   return {
     id: r.id,
     email: r.email,
     password: r.password,
     role: (r.role === 'superadmin' ? 'superadmin' : 'admin') as AdminRole,
+    sessionVersion: r.sessionVersion,
     createdAt: r.createdAt.toISOString(),
   }
 }
@@ -52,6 +62,17 @@ export async function createAdmin(input: {
 
 export async function updateAdminPassword(id: string, hashed: string): Promise<void> {
   await db.adminUser.updateMany({ where: { id }, data: { password: hashed } })
+}
+
+/**
+ * Set a new password and bump the session version in one write, so every
+ * session issued before the change stops validating.
+ */
+export async function setAdminPassword(id: string, hashed: string): Promise<void> {
+  await db.adminUser.update({
+    where: { id },
+    data: { password: hashed, sessionVersion: { increment: 1 } },
+  })
 }
 
 export async function listAdminIds(): Promise<string[]> {

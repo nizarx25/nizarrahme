@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { db, isDbAvailable } from '@/lib/db'
 import { parseBundleInput } from '@/lib/bundles'
+import { audit } from '@/lib/audit'
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(request)
@@ -20,6 +21,11 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const existing = await db.bundle.findUnique({ where: { id } })
     if (!existing) return NextResponse.json({ error: 'Bundle not found' }, { status: 404 })
     const updated = await db.bundle.update({ where: { id }, data: parsed.data as never })
+    await audit(request, {
+      event: 'bundle_edit',
+      email: auth.email,
+      detail: `update:${updated.name}`,
+    })
     return NextResponse.json({ bundle: updated })
   } catch (error) {
     console.error('Error updating bundle:', error)
@@ -34,6 +40,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const { id } = await params
   try {
     await db.bundle.deleteMany({ where: { id } })
+    await audit(request, { event: 'bundle_edit', email: auth.email, detail: `delete:${id}` })
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error('Error deleting bundle:', error)

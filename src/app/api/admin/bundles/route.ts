@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { db, isDbAvailable } from '@/lib/db'
 import { loadBundles, parseBundleInput } from '@/lib/bundles'
+import { audit } from '@/lib/audit'
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request)
@@ -29,6 +30,11 @@ export async function POST(request: NextRequest) {
   if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
   try {
     const created = await db.bundle.create({ data: parsed.data as never })
+    await audit(request, {
+      event: 'bundle_edit',
+      email: auth.email,
+      detail: `create:${created.name}`,
+    })
     return NextResponse.json({ bundle: created }, { status: 201 })
   } catch (error) {
     console.error('Error creating bundle:', error)

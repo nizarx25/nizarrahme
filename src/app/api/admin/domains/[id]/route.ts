@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requireAuth } from '@/lib/auth'
+import { audit } from '@/lib/audit'
 
 export async function PUT(
   request: NextRequest,
@@ -82,6 +83,12 @@ export async function PUT(
     const updatedDomain = await db.domain.update({
       where: { id },
       data: updateData,
+    })
+
+    await audit(request, {
+      event: 'domain_edit',
+      email: auth.email,
+      detail: `update:${updatedDomain.name ?? existing.name}`,
     })
 
     return NextResponse.json({ domain: updatedDomain })

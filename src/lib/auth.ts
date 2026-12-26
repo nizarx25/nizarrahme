@@ -121,10 +121,11 @@ export function storeToken(token: string, email: string, role: string): void {
 export async function authenticateAdmin(
   email: string,
   password: string,
+  ctx?: { ip?: string; userAgent?: string },
 ): Promise<{ success: boolean; token?: string; error?: string }> {
   if (useRedis()) {
     try {
-      return await authenticateAdminRedis(email, password)
+      return await authenticateAdminRedis(email, password, ctx)
     } catch (err) {
       if (err instanceof RedisUnavailableError) {
         return { success: false, error: 'Auth backend not configured' }

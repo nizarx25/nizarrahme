@@ -6,6 +6,7 @@ import {
   sessionCookieOptions,
 } from '@/lib/auth'
 import { isDbAvailable } from '@/lib/db'
+import { audit } from '@/lib/audit'
 import { redisRateLimit, RATE_LIMITS } from '@/lib/redis-rate-limiter'
 
 const loginSchema = z.object({
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
   const ip = clientIp(request)
   const rate = await redisRateLimit(`admin-login:${ip}`, RATE_LIMITS.adminLogin.max, RATE_LIMITS.adminLogin.windowMs)
   if (!rate.allowed) {
+    await audit(request, { event: 'login', outcome: 'blocked', detail: 'rate_limited' })
     return NextResponse.json(
       {
         error: 'Too many login attempts. Please try again later.',
@@ -64,11 +66,22 @@ export async function POST(request: NextRequest) {
     }
 
     const { email, password } = result.data
-    const authResult = await authenticateAdmin(email, password)
+    const authResult = await authenticateAdmin(email, password, {
+      ip,
+      userAgent: request.headers.get('user-agent') || '',
+    })
 
     if (!authResult.success || !authResult.token) {
+      await audit(request, {
+        event: 'login',
+        outcome: 'failure',
+        email,
+        detail: 'invalid_credentials',
+      })
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
     }
+
+    await audit(request, { event: 'login', outcome: 'success', email })
 
     // Set HttpOnly cookie + return token (for clients that prefer header auth)
     const cookie = sessionCookieOptions()
